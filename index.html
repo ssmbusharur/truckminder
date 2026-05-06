@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FleetGuard" />
+  <meta name="application-name" content="FleetGuard" />
+  <meta name="theme-color" content="#1a3a5c" />
+  <meta name="description" content="Track vehicle document expiry — FC, Insurance, Permits, PUC, and more." />
+  <meta name="msapplication-TileColor" content="#1a3a5c" />
+  <meta name="msapplication-TileImage" content="icons/icon-144.png" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+
+  <title>FleetGuard — Vehicle Document Tracker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy: #0f2035;
+      --navy-mid: #1a3a5c;
+      --navy-light: #244d78;
+      --navy-card: #1e3f63;
+      --navy-border: rgba(255,255,255,0.08);
+      --amber: #f1c40f;
+      --amber-dark: #d4a90d;
+      --amber-glow: rgba(241,196,15,0.18);
+      --teal: #00c5a3;
+      --red: #e74c3c;
+      --orange: #e67e22;
+      --green: #27ae60;
+      --text-primary: #e8f0fe;
+      --text-secondary: #8faec8;
+      --text-muted: #5a7a96;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.35);
+      --shadow-sm: 0 2px 12px rgba(0,0,0,0.2);
+      --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--navy);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    #appContainer {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--navy);
+      position: relative;
+    }
+
+    /* ── AUTH VIEW (LOGIN/SIGNUP) ── */
+    #authContainer {
+      position: fixed; inset: 0;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .auth-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      width: 100%; max-width: 400px;
+      box-shadow: var(--shadow);
+    }
+    .auth-logo {
+      display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 30px;
+    }
+    .auth-input {
+      width: 100%; padding: 14px; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--navy-border); border-radius: var(--radius-sm);
+      color: var(--text-primary); margin-bottom: 14px; font-family: 'DM Sans', sans-serif; font-size: 15px;
+    }
+    .auth-input:focus { outline: none; border-color: var(--amber); background: rgba(241,196,15,0.05); }
+    .auth-switch { text-align: center; font-size: 13px; color: var(--text-secondary); margin-top: 20px; cursor: pointer; }
+    .auth-switch span { color: var(--amber); font-weight: 600; text-decoration: underline; }
+
+    /* ── HEADER ── */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+      padding: calc(var(--safe-top) + 14px) 20px 14px;
+      border-bottom: 1px solid var(--navy-border);
+      position: relative;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--amber);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 16px var(--amber-glow);
+    }
+    .logo-text {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+    .logo-text span { color: var(--amber); }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border: none;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      transition: var(--transition);
+      position: relative;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.14); }
+    .badge {
+      position: absolute;
+      top: -3px; right: -3px;
+      width: 16px; height: 16px;
+      background: var(--red);
+      border-radius: 50%;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--navy-mid);
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--navy-border);
+      border-bottom: 1px solid var(--navy-border);
+      flex-shrink: 0;
+    }
+    .stat-item {
+      background: var(--navy-mid);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .stat-item:hover { background: var(--navy-light); }
+    .stat-num {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    .stat-expired .stat-num { color: var(--red); }
+    .stat-warning .stat-num { color: var(--orange); }
+    .stat-ok .stat-num { color: var(--green); }
+
+    /* ── NAV TABS ── */
+    .nav-tabs {
+      display: flex;
+      background: var(--navy-mid);
+      border-bottom: 1px solid var(--navy-border);
+      flex-shrink: 0;
+    }
+    .nav-tab {
+      flex: 1;
+      padding: 10px 4px;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: var(--transition);
+      border-bottom: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-tab .tab-icon { font-size: 17px; }
+    .nav-tab.active {
+      color: var(--amber);
+      border-bottom-color: var(--amber);
+    }
+
+    /* ── SCROLL AREA ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      padding-bottom: calc(var(--safe-bottom) + 80px);
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-secondary);
+    }
+
+    /* ── VEHICLE CARD ── */
+    .vehicle-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .vehicle-card:hover { border-color: rgba(255,255,255,0.15); }
+    .vehicle-card-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .vehicle-avatar {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--navy-mid);
+      border: 2px solid var(--navy-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .vehicle-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .vehicle-meta { flex: 1; min-width: 0; }
+    .vehicle-number {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+    .vehicle-type-model {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vehicle-status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .status-dot.expired { background: var(--red); box-shadow: 0 0 6px var(--red); }
+    .status-dot.warning { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+    .status-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-text {
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-text.expired { color: var(--red); }
+    .status-text.warning { color: var(--orange); }
+    .status-text.ok { color: var(--green); }
+
+    /* ── DOC LIST ── */
+    .doc-list {
+      padding: 0 16px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid var(--navy-border);
+    }
+    .doc-list.open { display: flex; }
+    .doc-list-title {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    .doc-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.04);
+      transition: var(--transition);
+    }
+    .doc-row:hover { background: rgba(255,255,255,0.07); }
+    .doc-icon { font-size: 15px; width: 22px; text-align: center; flex-shrink: 0; }
+    .doc-info { flex: 1; min-width: 0; }
+    .doc-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .doc-date {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .doc-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+    .doc-badge.expired { background: rgba(231,76,60,0.2); color: var(--red); }
+    .doc-badge.warning { background: rgba(230,126,34,0.2); color: var(--orange); }
+    .doc-badge.ok { background: rgba(39,174,96,0.2); color: var(--green); }
+    .doc-badge.na { background: rgba(90,122,150,0.2); color: var(--text-muted); }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 7px 14px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--amber); color: #111; flex: 1; }
+    .btn-primary:hover { background: var(--amber-dark); }
+    .btn-danger { background: rgba(231,76,60,0.15); color: var(--red); }
+    .btn-danger:hover { background: rgba(231,76,60,0.25); }
+    .btn-secondary { background: rgba(255,255,255,0.07); color: var(--text-primary); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+
+    /* ── FAB ── */
+    .fab {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 20px);
+      right: calc(50% - 240px + 20px);
+      width: 56px; height: 56px;
+      border-radius: 16px;
+      background: var(--amber);
+      color: #111;
+      border: none;
+      font-size: 26px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(241,196,15,0.45);
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+      z-index: 50;
+    }
+    .fab:hover { transform: scale(1.06); box-shadow: 0 8px 32px rgba(241,196,15,0.55); }
+    .fab:active { transform: scale(0.96); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(10,20,35,0.85);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--navy-mid);
+      border-radius: 20px 20px 0 0;
+      border: 1px solid var(--navy-border);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(var(--safe-bottom) + 20px);
+      animation: slideUp 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--navy-border);
+      position: sticky;
+      top: 0;
+      background: var(--navy-mid);
+      z-index: 2;
+    }
+    .modal-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .modal-close {
+      width: 32px; height: 32px;
+      border: none;
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-body { padding: 20px; }
+
+    /* ── FORM ── */
+    .form-section {
+      margin-bottom: 20px;
+    }
+    .form-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--amber);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--amber-glow);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-grid.full { grid-template-columns: 1fr; }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group.span2 { grid-column: span 2; }
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+    input, select, textarea {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 9px 12px;
+      width: 100%;
+      transition: var(--transition);
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--amber);
+      background: rgba(241,196,15,0.05);
+    }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238faec8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    select option { background: #1a3a5c; }
+    textarea { resize: vertical; min-height: 70px; }
+
+    .photo-upload {
+      border: 2px dashed var(--navy-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .photo-upload:hover { border-color: var(--amber); background: var(--amber-glow); }
+    .photo-upload-icon { font-size: 30px; margin-bottom: 6px; }
+    .photo-upload-text { font-size: 13px; color: var(--text-secondary); }
+
+    .doc-date-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .form-actions .btn { flex: 1; padding: 12px; font-size: 14px; }
+
+    /* ── ALERT CARDS ── */
+    .alert-card {
+      background: var(--navy-card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 4px solid transparent;
+      animation: slideIn 0.3s ease;
+    }
+    .alert-card.expired { border-color: var(--red); }
+    .alert-card.warning { border-color: var(--orange); }
+    .alert-icon { font-size: 22px; flex-shrink: 0; }
+    .alert-info { flex: 1; min-width: 0; }
+    .alert-vehicle {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .alert-doc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .alert-date { font-size: 11px; font-weight: 600; }
+    .alert-date.expired { color: var(--red); }
+    .alert-date.warning { color: var(--orange); }
+
+    /* ── NOTIFICATION BANNER ── */
+    .notif-banner {
+      background: linear-gradient(135deg, #1a3a5c, #244d78);
+      border: 1px solid var(--amber-glow);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .notif-banner-icon { font-size: 28px; flex-shrink: 0; }
+    .notif-banner-text { flex: 1; }
+    .notif-banner-text h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .notif-banner-text p { font-size: 12px; color: var(--text-secondary); }
+    .notif-banner-btn {
+      background: var(--amber);
+      color: #111;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+    .notif-banner-btn:hover { background: var(--amber-dark); }
+
+    /* ── INSTALL BANNER ── */
+    .install-banner {
+      background: linear-gradient(135deg, rgba(0,197,163,0.15), rgba(0,197,163,0.05));
+      border: 1px solid rgba(0,197,163,0.3);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-banner-icon { font-size: 24px; }
+    .install-banner-text { flex: 1; font-size: 12px; }
+    .install-banner-text strong { display: block; margin-bottom: 2px; font-size: 13px; }
+    .install-banner-text span { color: var(--text-secondary); }
+    .install-banner-btn {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .install-banner-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* ── SETTINGS ── */
+    .settings-group {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .settings-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--navy-border);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .settings-item:last-child { border-bottom: none; }
+    .settings-item:hover { background: rgba(255,255,255,0.04); }
+    .settings-item-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+    .settings-item-text { flex: 1; }
+    .settings-item-text h4 { font-size: 14px; font-weight: 500; }
+    .settings-item-text p { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+    .settings-item-arrow { color: var(--text-muted); font-size: 16px; }
+
+    /* Toggle switch */
+    .toggle {
+      width: 44px; height: 24px;
+      background: var(--navy-border);
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px; left: 3px;
+      transition: var(--transition);
+    }
+    .toggle.on { background: var(--amber); }
+    .toggle.on::after { left: 23px; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+    }
+    .empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.6; }
+    .empty-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .empty-text { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 90px);
+      left: 50%; transform: translateX(-50%);
+      background: #222f3e;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      z-index: 999;
+      white-space: nowrap;
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateX(-50%) translateY(10px); } }
+
+    /* ── FILTER PILLS ── */
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--navy-border);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .pill.active {
+      background: var(--amber);
+      color: #111;
+      border-color: var(--amber);
+    }
+
+    /* ── SEARCH ── */
+    .search-bar {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-bar input {
+      padding-left: 38px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    /* ── PROFILE ── */
+    .profile-header {
+      background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .profile-avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--amber);
+      color: #111;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
+      margin: 0 auto 12px;
+      overflow: hidden;
+    }
+    .profile-name { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; }
+    .profile-email { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    .hidden { display: none !important; }
+
+    /* ── PWA UPDATE BANNER ── */
+    .update-banner {
+      background: linear-gradient(135deg, var(--teal), #009e84);
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      gap: 10px;
+    }
+    .update-banner button {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ── CUSTOM CALENDAR PICKER ── */
+    .date-picker-wrap {
+      position: relative;
+    }
+    .date-display {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--navy-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 9px 36px 9px 12px;
+      width: 100%;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      user-select: none;
+      min-height: 40px;
+    }
+    .date-display:hover, .date-display.open {
+      border-color: var(--amber);
+      background: rgba(241,196,15,0.05);
+    }
+    .date-display .placeholder { color: var(--text-muted); font-size: 13px; font-family: 'DM Sans',sans-serif; font-weight: 400; }
+    .date-display .cal-icon {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .date-display .clear-btn {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      cursor: pointer;
+      opacity: 0.5;
+      z-index: 2;
+    }
+    .date-display .clear-btn:hover { opacity: 1; }
+
+    /* Calendar dropdown */
+    .cal-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 500;
+      background: #0f2035;
+      border: 1px solid var(--navy-light);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      width: 280px;
+      padding: 0;
+      display: none;
+      animation: calIn 0.18s ease;
+    }
+    .cal-dropdown.open { display: block; }
+    @keyframes calIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--navy-border);
+    }
+    .cal-nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: var(--transition);
+      line-height: 1;
+    }
+    .cal-nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .cal-month-year {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--amber);
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: var(--transition);
+    }
+    .cal-month-year:hover { background: var(--amber-glow); }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7,1fr);
+      padding: 8px 10px 4px;
+      gap: 2px;
+    }
+    .cal-wd {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      padding: 2px 0;
+    }
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7,1fr);
+      padding: 2px 10px 10px;
+      gap: 2px;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-primary);
+      border: none;
+      background: none;
+    }
+    .cal-day:hover:not(.empty):not(.selected) { background: rgba(255,255,255,0.08); }
+    .cal-day.other-month { color: var(--text-muted); opacity: 0.4; }
+    .cal-day.today { color: var(--amber); font-weight: 700; }
+    .cal-day.selected {
+      background: var(--amber) !important;
+      color: #111 !important;
+      font-weight: 700;
+    }
+    .cal-day.past { color: var(--text-muted); }
+    .cal-day.empty { cursor: default; }
+
+    /* Month/Year selector panel */
+    .cal-my-panel {
+      padding: 10px;
+      display: none;
+    }
+    .cal-my-panel.open { display: block; }
+    .cal-my-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .cal-my-btn {
+      padding: 6px 4px;
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      background: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+    .cal-my-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .cal-my-btn.active { background: var(--amber); color: #111; border-color: var(--amber); font-weight: 700; }
+    .cal-year-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .cal-year-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .cal-footer {
+      border-top: 1px solid var(--navy-border);
+      padding: 8px 10px;
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .cal-foot-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .cal-foot-btn.today-btn { background: rgba(241,196,15,0.15); color: var(--amber); }
+    .cal-foot-btn.today-btn:hover { background: rgba(241,196,15,0.25); }
+    .cal-foot-btn.clear-foot { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+    .cal-foot-btn.clear-foot:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ AUTHENTICATION VIEW ══════════════ -->
+<div id="authContainer">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🚛</div>
+      <div class="logo-text">Fleet<span>Guard</span></div>
+    </div>
+    
+    <!-- Login Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <h3 style="margin-bottom:16px; font-family:'Rajdhani',sans-serif; font-size:20px;">Welcome Back</h3>
+      <input type="email" id="loginEmail" class="auth-input" placeholder="Email Address" required />
+      <input type="password" id="loginPassword" class="auth-input" placeholder="Password" required />
+      <button type="submit" class="btn btn-primary auth-btn">Log In</button>
+      <div class="auth-switch">Don't have an account? <span onclick="toggleAuthView('signup')">Sign Up</span></div>
+    </form>
+
+    <!-- Sign Up Form -->
+    <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
+      <h3 style="margin-bottom:16px; font-family:'Rajdhani',sans-serif; font-size:20px;">Create Account</h3>
+      <input type="text" id="signupName" class="auth-input" placeholder="Full Name" required />
+      <input type="email" id="signupEmail" class="auth-input" placeholder="Email Address" required />
+      <input type="password" id="signupPassword" class="auth-input" placeholder="Password (min 6 chars)" minlength="6" required />
+      <button type="submit" class="btn btn-primary auth-btn">Create Account</button>
+      <div class="auth-switch">Already have an account? <span onclick="toggleAuthView('login')">Log In</span></div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP VIEW ══════════════ -->
+<div id="appContainer" class="hidden">
+
+  <!-- UPDATE BANNER -->
+  <div class="update-banner hidden" id="updateBanner">
+    <span>🔄 New version available!</span>
+    <button onclick="applyUpdate()">Update Now</button>
+  </div>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="logo">
+        <div class="logo-icon">🚛</div>
+        <div class="logo-text">Fleet<span>Guard</span></div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="showNotifModal()" title="Alerts" id="alertBtn">
+          🔔
+          <span class="badge hidden" id="alertBadge">0</span>
+        </button>
+        <button class="icon-btn" onclick="switchTab('settings')" title="Settings">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-item stat-expired" onclick="filterBy('expired')">
+      <div class="stat-num" id="statExpired">0</div>
+      <div class="stat-label">Expired</div>
+    </div>
+    <div class="stat-item stat-warning" onclick="filterBy('warning')">
+      <div class="stat-num" id="statWarning">0</div>
+      <div class="stat-label">Expiring Soon</div>
+    </div>
+    <div class="stat-item stat-ok" onclick="filterBy('ok')">
+      <div class="stat-num" id="statOk">0</div>
+      <div class="stat-label">Valid</div>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="vehicles" onclick="switchTab('vehicles')">
+      <span class="tab-icon">🚚</span> Vehicles
+    </button>
+    <button class="nav-tab" data-tab="alerts" onclick="switchTab('alerts')">
+      <span class="tab-icon">⚠️</span> Alerts
+    </button>
+    <button class="nav-tab" data-tab="calendar" onclick="switchTab('calendar')">
+      <span class="tab-icon">📅</span> Calendar
+    </button>
+    <button class="nav-tab" data-tab="settings" onclick="switchTab('settings')">
+      <span class="tab-icon">⚙️</span> Settings
+    </button>
+  </nav>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="mainContent">
+
+    <!-- INSTALL BANNER -->
+    <div class="install-banner hidden" id="installBanner">
+      <span class="install-banner-icon">📲</span>
+      <div class="install-banner-text">
+        <strong>Install FleetGuard</strong>
+        <span>Add to home screen for quick access</span>
+      </div>
+      <button class="install-banner-btn" id="installBtn">Install</button>
+      <button class="install-banner-close" onclick="document.getElementById('installBanner').classList.add('hidden')">✕</button>
+    </div>
+
+    <!-- NOTIFICATION PROMPT BANNER -->
+    <div class="notif-banner hidden" id="notifBanner">
+      <div class="notif-banner-icon">🔔</div>
+      <div class="notif-banner-text">
+        <h4>Enable Reminders</h4>
+        <p>Get notified before documents expire</p>
+      </div>
+      <button class="notif-banner-btn" onclick="requestNotificationPermission()">Enable</button>
+    </div>
+
+    <!-- VEHICLES TAB -->
+    <div id="tab-vehicles">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search vehicle number, owner..." oninput="searchVehicles(this.value)" />
+      </div>
+      <div class="filter-pills">
+        <button class="pill active" onclick="setFilter(this,'all')">All</button>
+        <button class="pill" onclick="setFilter(this,'expired')">🔴 Expired</button>
+        <button class="pill" onclick="setFilter(this,'warning')">🟠 Expiring Soon</button>
+        <button class="pill" onclick="setFilter(this,'ok')">🟢 Valid</button>
+      </div>
+      <div id="vehicleList"></div>
+    </div>
+
+    <!-- ALERTS TAB -->
+    <div id="tab-alerts" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Active Alerts</div>
+      </div>
+      <div id="alertList"></div>
+    </div>
+
+    <!-- CALENDAR TAB -->
+    <div id="tab-calendar" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Upcoming Renewals</div>
+      </div>
+      <div id="calendarList"></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="tab-settings" class="hidden">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar">U</div>
+        <div class="profile-name" id="profileName">Loading...</div>
+        <div class="profile-email" id="profileEmail">...</div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-item" onclick="handleLogout()">
+          <div class="settings-item-icon" style="color:var(--red)">🚪</div>
+          <div class="settings-item-text">
+            <h4 style="color:var(--red)">Sign Out</h4>
+            <p>Lock the app and log out of this account</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-item">
+          <div class="settings-item-icon">🔔</div>
+          <div class="settings-item-text">
+            <h4>Push Notifications</h4>
+            <p id="notifStatusText">Not enabled</p>
+          </div>
+          <button class="toggle" id="notifToggle" onclick="toggleNotifications(this)"></button>
+        </div>
+        <div class="settings-item">
+          <div class="settings-item-icon">📅</div>
+          <div class="settings-item-text">
+            <h4>Alert Days Before Expiry</h4>
+            <p>Currently: <span id="alertDaysLabel">30</span> days</p>
+          </div>
+          <select style="width:80px" onchange="setAlertDays(this.value)">
+            <option value="7">7</option>
+            <option value="14">14</option>
+            <option value="30" selected>30</option>
+            <option value="60">60</option>
+            <option value="90">90</option>
+          </select>
+        </div>
+        <div class="settings-item" onclick="installPWA()">
+          <div class="settings-item-icon">📲</div>
+          <div class="settings-item-text">
+            <h4>Install App</h4>
+            <p>Add FleetGuard to home screen</p>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-item" onclick="manageCategories()">
+          <div class="settings-item-icon">🏷️</div>
+          <div class="settings-item-text">
+            <h4>Custom Document Categories</h4>
+            <p>Add your own document types</p>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="exportData()">
+          <div class="settings-item-icon">📤</div>
+          <div class="settings-item-text">
+            <h4>Export Data</h4>
+            <p>Download vehicle data as JSON</p>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="importData()">
+          <div class="settings-item-icon">📥</div>
+          <div class="settings-item-text">
+            <h4>Import Data</h4>
+            <p>Restore from backup</p>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px 0">
+        FleetGuard v1.2 · Secure PWA Edition<br>Built for fleet document management
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- FAB -->
+  <button class="fab" onclick="openAddVehicle()" id="fabBtn" title="Add Vehicle">＋</button>
+
+</div><!-- /appContainer -->
+
+<!-- ══════════════ ADD/EDIT VEHICLE MODAL ══════════════ -->
+<div class="modal-overlay" id="vehicleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Vehicle</div>
+      <button class="modal-close" onclick="closeModal('vehicleModal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- PHOTO UPLOAD -->
+      <div class="form-section">
+        <div class="photo-upload" onclick="triggerPhotoUpload()">
+          <div id="photoPreview">
+            <div class="photo-upload-icon">📸</div>
+            <div class="photo-upload-text">Tap to add vehicle photo</div>
+          </div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+      </div>
+
+      <!-- VEHICLE DETAILS -->
+      <div class="form-section">
+        <div class="form-section-title">Vehicle Information</div>
+        <div class="form-grid">
+          <div class="form-group span2">
+            <label>Vehicle Registration Number *</label>
+            <input type="text" id="v-number" placeholder="TN 01 AB 1234" style="text-transform:uppercase;font-family:'Rajdhani',sans-serif;font-size:16px;letter-spacing:1px" />
+          </div>
+          <div class="form-group">
+            <label>Vehicle Type *</label>
+            <select id="v-type">
+              <option value="">Select type</option>
+              <option value="Truck">🚛 Truck</option>
+              <option value="Tanker">⛽ Tanker</option>
+              <option value="Bus">🚌 Bus</option>
+              <option value="Car">🚗 Car</option>
+              <option value="Two Wheeler">🏍️ Two Wheeler</option>
+              <option value="Tractor">🚜 Tractor</option>
+              <option value="LCV">🚐 LCV</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Make & Class</label>
+            <select id="v-make-select" onchange="handleMakeSelect(this)">
+              <option value="">Select make</option>
+              <option value="Tata Motors">Tata Motors</option>
+              <option value="BharatBenz">BharatBenz</option>
+              <option value="Ashok Leyland">Ashok Leyland</option>
+              <option value="__other__">Other (enter manually)</option>
+            </select>
+            <input type="text" id="v-make" placeholder="Enter make & class" style="margin-top:6px;display:none" oninput="syncMakeInput(this)" />
+          </div>
+          <div class="form-group">
+            <label>Model</label>
+            <input type="text" id="v-model" placeholder="e.g. 4923.S" />
+          </div>
+          <div class="form-group">
+            <label>Owner Name *</label>
+            <input type="text" id="v-owner" placeholder="Full name" />
+          </div>
+          <div class="form-group">
+            <label>Chassis Number</label>
+            <input type="text" id="v-chassis" placeholder="VIN / Chassis No." style="text-transform:uppercase" />
+          </div>
+          <div class="form-group">
+            <label>Engine Number</label>
+            <input type="text" id="v-engine" placeholder="Engine No." style="text-transform:uppercase" />
+          </div>
+          <div class="form-group">
+            <label>Owner Contact</label>
+            <input type="tel" id="v-contact" placeholder="+91 9XXXXXXXXX" />
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCUMENT EXPIRY DATES -->
+      <div class="form-section">
+        <div class="form-section-title">Document Expiry Dates</div>
+        <div class="doc-date-grid" id="docDateGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- CUSTOM CATEGORIES -->
+      <div class="form-section" id="customDocSection">
+        <div class="form-section-title">Custom Documents</div>
+        <div id="customDocList"></div>
+        <button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="addCustomDocField()">+ Add Custom Document</button>
+      </div>
+
+      <!-- NOTES -->
+      <div class="form-section">
+        <div class="form-section-title">Notes</div>
+        <textarea id="v-notes" placeholder="Additional notes about this vehicle..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-secondary" onclick="closeModal('vehicleModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveVehicle()">💾 Save Vehicle</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ALERT MODAL ══════════════ -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔔 Expiry Alerts</div>
+      <button class="modal-close" onclick="closeModal('alertModal')">✕</button>
+    </div>
+    <div class="modal-body" id="alertModalBody"></div>
+  </div>
+</div>
+
+<!-- ══════════════ CATEGORIES MODAL ══════════════ -->
+<div class="modal-overlay" id="categoryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🏷️ Document Categories</div>
+      <button class="modal-close" onclick="closeModal('categoryModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="categoryList"></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <input type="text" id="newCategoryInput" placeholder="New category name..." />
+        <button class="btn btn-primary" style="flex-shrink:0" onclick="addCategory()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ IMPORT INPUT ══════════════ -->
+<input type="file" id="importInput" accept=".json" class="hidden" onchange="handleImport(event)" />
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  FleetGuard — Main Application Script 
+// ═══════════════════════════════════════════════════════════
+
+// ── DATA GLOBALS ──────────────────────────────────────────
+const DEFAULT_DOC_TYPES = [
+  { key: 'fc',          label: 'Fitness Certificate (FC)', icon: '📋' },
+  { key: 'insurance',   label: 'Insurance',                icon: '🛡️' },
+  { key: 'explosive',   label: 'Explosive Licence',        icon: '💥' },
+  { key: 'pollution',   label: 'Pollution (PUC)',           icon: '💨' },
+  { key: 'permit',      label: 'Permit',                   icon: '📜' },
+  { key: 'roadtax',     label: 'Road Tax',                 icon: '🛣️' },
+  { key: 'fitness',     label: 'Fitness Certificate',      icon: '✅' },
+  { key: 'calibration', label: 'Calibration',              icon: '⚖️' },
+  { key: 'nppermit',    label: 'NP Permit',                icon: '🪧' },
+];
+
+let activeUser = null; // Holds the logged in user's profile
+let vehicles   = []; // Holds only the active user's vehicles
+let customDocs = JSON.parse(localStorage.getItem('fg_custom_docs') || '[]');
+let alertDays  = parseInt(localStorage.getItem('fg_alert_days')    || '30');
+
+let currentTab = 'vehicles';
+let editingId  = null;
+let activeFilter = 'all';
+let searchQuery  = '';
+let deferredInstallPrompt = null;
+let swRegistration = null;
+
+// ── CUSTOM AUTHENTICATION LOGIC ───────────────────────────
+
+// Retrieve the user database (simulated backend)
+function getUsersDB() {
+  return JSON.parse(localStorage.getItem('fg_users_db') || '{}');
+}
+
+// Toggle between Login and Signup forms
+function toggleAuthView(view) {
+  document.getElementById('loginForm').classList.toggle('hidden', view === 'signup');
+  document.getElementById('signupForm').classList.toggle('hidden', view === 'login');
+}
+
+// Handle Account Creation
+function handleSignup(e) {
+  e.preventDefault();
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+  const password = document.getElementById('signupPassword').value;
+
+  const usersDB = getUsersDB();
+  
+  if (usersDB[email]) {
+    showToast('❌ Account with this email already exists!');
+    return;
+  }
+
+  // Save to simulated DB
+  usersDB[email] = { name, email, password };
+  localStorage.setItem('fg_users_db', JSON.stringify(usersDB));
+  
+  showToast('✅ Account created successfully! Logging in...');
+  
+  // Log them in automatically
+  logUserIn(usersDB[email]);
+}
+
+// Handle Login
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+
+  const usersDB = getUsersDB();
+  const user = usersDB[email];
+
+  if (!user || user.password !== password) {
+    showToast('❌ Incorrect email or password');
+    return;
+  }
+
+  showToast('✅ Welcome back, ' + user.name + '!');
+  logUserIn(user);
+}
+
+// Function to officially start the session
+function logUserIn(user) {
+  activeUser = { name: user.name, email: user.email };
+  
+  // Remember this user is logged in
+  localStorage.setItem('fg_active_session', JSON.stringify(activeUser));
+  
+  // Load this specific user's vehicles
+  loadUserData();
+  
+  // Switch Views
+  document.getElementById('authContainer').classList.add('hidden');
+  document.getElementById('appContainer').classList.remove('hidden');
+  
+  // Update Profile UI
+  document.getElementById('profileName').textContent = activeUser.name;
+  document.getElementById('profileEmail').textContent = activeUser.email;
+  document.getElementById('profileAvatar').textContent = activeUser.name.charAt(0).toUpperCase();
+
+  // Reset forms
+  document.getElementById('loginForm').reset();
+  document.getElementById('signupForm').reset();
+}
+
+// Function to Log out
+function handleLogout() {
+  if (!confirm('Are you sure you want to sign out?')) return;
+  
+  activeUser = null;
+  vehicles = []; // Clear memory
+  localStorage.removeItem('fg_active_session');
+  
+  document.getElementById('appContainer').classList.add('hidden');
+  document.getElementById('authContainer').classList.remove('hidden');
+  
+  showToast('👋 Successfully signed out');
+}
+
+
+// ── DATA I/O (SCOPED TO ACTIVE USER) ──────────────────────
+function saveData() {
+  if (!activeUser) return;
+  // Save specific to this user's email
+  localStorage.setItem(`fg_vehicles_${activeUser.email}`, JSON.stringify(vehicles));
+}
+
+function loadUserData() {
+  if (!activeUser) return;
+  // Load specific to this user's email
+  vehicles = JSON.parse(localStorage.getItem(`fg_vehicles_${activeUser.email}`) || '[]');
+  renderVehicles();
+  updateStats();
+}
+
+// ── SERVICE WORKER REGISTRATION ───────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      swRegistration = await navigator.serviceWorker.register('./sw.js');
+      console.log('[App] Service Worker registered:', swRegistration.scope);
+
+      swRegistration.addEventListener('updatefound', () => {
+        const newWorker = swRegistration.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            document.getElementById('updateBanner').classList.remove('hidden');
+          }
+        });
+      });
+    } catch (err) {
+      console.warn('[App] SW registration failed:', err);
+    }
+  });
+}
+
+function applyUpdate() {
+  if (swRegistration && swRegistration.waiting) {
+    swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+  }
+  document.getElementById('updateBanner').classList.add('hidden');
+  setTimeout(() => window.location.reload(), 300);
+}
+
+// ── PWA INSTALL ───────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installBanner').classList.remove('hidden');
+  document.getElementById('installBtn').addEventListener('click', installPWA);
+});
+
+function installPWA() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(result => {
+      if (result.outcome === 'accepted') {
+        document.getElementById('installBanner').classList.add('hidden');
+        showToast('✅ App installed!');
+      }
+      deferredInstallPrompt = null;
+    });
+  } else {
+    showToast('ℹ️ Use browser menu → "Add to Home Screen"');
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').classList.add('hidden');
+  showToast('✅ FleetGuard installed!');
+});
+
+// ── NOTIFICATIONS ─────────────────────────────────────────
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) {
+    showToast('❌ Notifications not supported');
+    return;
+  }
+
+  const permission = await Notification.requestPermission();
+
+  if (permission === 'granted') {
+    document.getElementById('notifBanner').classList.add('hidden');
+    document.getElementById('notifToggle').classList.add('on');
+    document.getElementById('notifStatusText').textContent = 'Enabled';
+    localStorage.setItem('fg_notif_enabled', 'true');
+    scheduleLocalReminders();
+    showToast('✅ Notifications enabled!');
+  } else {
+    showToast('❌ Notifications denied');
+  }
+}
+
+function scheduleLocalReminders() {
+  // Check and schedule local notifications for expiring docs
+  const alerts = getAlerts();
+  alerts.forEach(alert => {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({
+        type: 'SHOW_NOTIFICATION',
+        payload: {
+          title: `⚠️ ${alert.vehicleNum} — ${alert.docLabel}`,
+          body: alert.status === 'expired'
+            ? `EXPIRED on ${formatDate(alert.expiry)}`
+            : `Expires on ${formatDate(alert.expiry)} (${alert.daysLeft} days left)`,
+          tag: `${alert.vehicleId}-${alert.docKey}`,
+          url: '/index.html#alerts'
+        }
+      });
+    }
+  });
+}
+
+function toggleNotifications(btn) {
+  if (Notification.permission === 'granted') {
+    const enabled = !btn.classList.contains('on');
+    btn.classList.toggle('on', enabled);
+    localStorage.setItem('fg_notif_enabled', enabled);
+    document.getElementById('notifStatusText').textContent = enabled ? 'Enabled' : 'Disabled';
+    if (enabled) scheduleLocalReminders();
+  } else {
+    requestNotificationPermission();
+  }
+}
+
+// ── DATE UTILITIES ────────────────────────────────────────
+function parseDate(str) {
+  if (!str) return null;
+  const parts = str.split('-');
+  if (parts.length !== 3) return null;
+  const [d, m, y] = parts.map(Number);
+  if (!d || !m || !y) return null;
+  return new Date(y, m - 1, d);
+}
+
+function formatDate(str) {
+  if (!str) return '—';
+  return str; // Already in DD-MM-YYYY
+}
+
+function getDocStatus(dateStr) {
+  const date = parseDate(dateStr);
+  if (!date) return 'na';
+  const now   = new Date(); now.setHours(0,0,0,0);
+  const diff  = Math.floor((date - now) / 86400000);
+  if (diff < 0)            return 'expired';
+  if (diff <= alertDays)   return 'warning';
+  return 'ok';
+}
+
+function getDaysLeft(dateStr) {
+  const date = parseDate(dateStr);
+  if (!date) return null;
+  const now  = new Date(); now.setHours(0,0,0,0);
+  return Math.floor((date - now) / 86400000);
+}
+
+function vehicleOverallStatus(vehicle) {
+  const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+  let hasExpired = false, hasWarning = false;
+  for (const doc of allDocs) {
+    const val = vehicle.docs?.[doc.key];
+    if (!val) continue;
+    const s = getDocStatus(val);
+    if (s === 'expired') hasExpired = true;
+    else if (s === 'warning') hasWarning = true;
+  }
+  if (hasExpired) return 'expired';
+  if (hasWarning) return 'warning';
+  return 'ok';
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function getVehicleTypeEmoji(type) {
+  const map = { Truck:'🚛', Tanker:'⛽', Bus:'🚌', Car:'🚗', 'Two Wheeler':'🏍️', Tractor:'🚜', LCV:'🚐' };
+  return map[type] || '🚛';
+}
+
+function renderVehicles() {
+  let list = vehicles;
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(v =>
+      v.number?.toLowerCase().includes(q) ||
+      v.owner?.toLowerCase().includes(q)  ||
+      v.model?.toLowerCase().includes(q)  ||
+      v.type?.toLowerCase().includes(q)
+    );
+  }
+  if (activeFilter !== 'all') {
+    list = list.filter(v => vehicleOverallStatus(v) === activeFilter);
+  }
+
+  const container = document.getElementById('vehicleList');
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">${vehicles.length ? '🔍' : '🚛'}</div>
+      <div class="empty-title">${vehicles.length ? 'No results' : 'No Vehicles Yet'}</div>
+      <div class="empty-text">${vehicles.length ? 'Try a different search or filter.' : 'Tap the + button below to add your first vehicle and start tracking document expiries.'}</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(v => {
+    const status = vehicleOverallStatus(v);
+    const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+    const docRows = allDocs.map(doc => {
+      const val = v.docs?.[doc.key];
+      if (!val) return '';
+      const s = getDocStatus(val);
+      const dl = getDaysLeft(val);
+      let badge = '', badgeClass = '';
+      if (s === 'expired') { badge = 'EXPIRED'; badgeClass = 'expired'; }
+      else if (s === 'warning') { badge = `${dl}d left`; badgeClass = 'warning'; }
+      else if (s === 'ok') { badge = `${dl}d`; badgeClass = 'ok'; }
+      return `<div class="doc-row">
+        <div class="doc-icon">${doc.icon}</div>
+        <div class="doc-info">
+          <div class="doc-name">${doc.label}</div>
+          <div class="doc-date">${formatDate(val)}</div>
+        </div>
+        ${badge ? `<span class="doc-badge ${badgeClass}">${badge}</span>` : ''}
+      </div>`;
+    }).join('');
+
+    return `<div class="vehicle-card" id="card-${v.id}">
+      <div class="vehicle-card-header" onclick="toggleCard('${v.id}')">
+        <div class="vehicle-avatar">
+          ${v.photo ? `<img src="${v.photo}" alt="${v.number}" />` : getVehicleTypeEmoji(v.type)}
+        </div>
+        <div class="vehicle-meta">
+          <div class="vehicle-number">${v.number}</div>
+          <div class="vehicle-type-model">${[v.type, v.make, v.owner].filter(Boolean).join(' · ')}</div>
+        </div>
+        <div class="vehicle-status-pill">
+          <div class="status-dot ${status}"></div>
+          <div class="status-text ${status}">${status === 'ok' ? 'Valid' : status === 'warning' ? 'Expiring' : 'Expired'}</div>
+        </div>
+      </div>
+      <div class="doc-list" id="docs-${v.id}">
+        <div class="doc-list-title">Document Expiry Dates</div>
+        ${docRows || '<div style="color:var(--text-muted);font-size:13px;padding:8px 0">No documents recorded</div>'}
+        <div class="card-actions">
+          <button class="btn btn-primary" onclick="openEditVehicle('${v.id}')">✏️ Edit</button>
+          <button class="btn btn-secondary" onclick="sendReminder('${v.id}')">📤 Share</button>
+          <button class="btn btn-danger" onclick="deleteVehicle('${v.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(id) {
+  const el = document.getElementById(`docs-${id}`);
+  el.classList.toggle('open');
+}
+
+function renderAlerts() {
+  const alerts = getAlerts();
+  const container = document.getElementById('alertList');
+  if (!alerts.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">All Clear!</div><div class="empty-text">No expired or expiring documents found.</div></div>`;
+    return;
+  }
+  container.innerHTML = alerts.map(a => `
+    <div class="alert-card ${a.status}" onclick="switchTab('vehicles');searchVehicles('${a.vehicleNum}')">
+      <div class="alert-icon">${a.icon}</div>
+      <div class="alert-info">
+        <div class="alert-vehicle">${a.vehicleNum}</div>
+        <div class="alert-doc">${a.docLabel} · ${a.owner}</div>
+        <div class="alert-date ${a.status}">${a.status === 'expired' ? `Expired on ${formatDate(a.expiry)}` : `Expires ${formatDate(a.expiry)} · ${a.daysLeft} days left`}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCalendar() {
+  const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+  let upcoming = [];
+  for (const v of vehicles) {
+    for (const doc of allDocs) {
+      const val = v.docs?.[doc.key];
+      if (!val) continue;
+      const dl = getDaysLeft(val);
+      if (dl !== null && dl >= 0 && dl <= 90) {
+        upcoming.push({ vehicleNum: v.number, docLabel: doc.label, icon: doc.icon, expiry: val, daysLeft: dl, owner: v.owner });
+      }
+    }
+  }
+  upcoming.sort((a,b) => a.daysLeft - b.daysLeft);
+
+  const container = document.getElementById('calendarList');
+  if (!upcoming.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">No Upcoming Renewals</div><div class="empty-text">Documents expiring in the next 90 days will appear here.</div></div>`;
+    return;
+  }
+  container.innerHTML = upcoming.map(u => `
+    <div class="alert-card warning">
+      <div class="alert-icon">${u.icon}</div>
+      <div class="alert-info">
+        <div class="alert-vehicle">${u.vehicleNum}</div>
+        <div class="alert-doc">${u.docLabel} · ${u.owner || ''}</div>
+        <div class="alert-date warning">Expires ${formatDate(u.expiry)} · ${u.daysLeft} days</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getAlerts() {
+  const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+  const alerts  = [];
+  for (const v of vehicles) {
+    for (const doc of allDocs) {
+      const val = v.docs?.[doc.key];
+      if (!val) continue;
+      const s  = getDocStatus(val);
+      const dl = getDaysLeft(val);
+      if (s === 'expired' || s === 'warning') {
+        alerts.push({ vehicleId: v.id, vehicleNum: v.number, owner: v.owner, docKey: doc.key, docLabel: doc.label, icon: doc.icon, expiry: val, status: s, daysLeft: dl });
+      }
+    }
+  }
+  alerts.sort((a,b) => a.daysLeft - b.daysLeft);
+  return alerts;
+}
+
+function updateStats() {
+  let exp = 0, warn = 0, ok = 0;
+  for (const v of vehicles) {
+    const s = vehicleOverallStatus(v);
+    if (s === 'expired') exp++;
+    else if (s === 'warning') warn++;
+    else ok++;
+  }
+  document.getElementById('statExpired').textContent = exp;
+  document.getElementById('statWarning').textContent = warn;
+  document.getElementById('statOk').textContent = ok;
+
+  const total = exp + warn;
+  const badge = document.getElementById('alertBadge');
+  if (total > 0) {
+    badge.textContent = total;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+// ── TAB SWITCHING ─────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  ['vehicles','alerts','calendar','settings'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+  });
+
+  const fab = document.getElementById('fabBtn');
+  fab.classList.toggle('hidden', tab === 'settings');
+
+  if (tab === 'alerts')   renderAlerts();
+  if (tab === 'calendar') renderCalendar();
+
+  history.replaceState(null, '', `#${tab}`);
+}
+
+// ── FILTERS ───────────────────────────────────────────────
+function setFilter(btn, filter) {
+  activeFilter = filter;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderVehicles();
+}
+
+function filterBy(filter) {
+  activeFilter = filter;
+  switchTab('vehicles');
+  document.querySelectorAll('.pill').forEach(p => {
+    p.classList.toggle('active', p.textContent.toLowerCase().includes(filter) || (filter === 'all' && p.textContent.includes('All')));
+  });
+  renderVehicles();
+}
+
+function searchVehicles(q) {
+  searchQuery = q;
+  renderVehicles();
+}
+
+// ── CALENDAR PICKER ENGINE ────────────────────────────────
+const CalPicker = (() => {
+  let activePickerId = null;
+
+  function closeAll(exceptId) {
+    document.querySelectorAll('.cal-dropdown.open').forEach(d => {
+      if (d.dataset.pickerId !== exceptId) d.classList.remove('open');
+    });
+    document.querySelectorAll('.date-display.open').forEach(d => {
+      if (d.dataset.pickerId !== exceptId) d.classList.remove('open');
+    });
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.date-picker-wrap')) closeAll(null);
+  });
+
+  function daysInMonth(y, m) {
+    return new Date(y, m + 1, 0).getDate();
+  }
+
+  function makePicker(id, initialValue) {
+    let sel = null;
+    if (initialValue) {
+      const p = initialValue.split('-');
+      if (p.length === 3) sel = new Date(+p[2], +p[1] - 1, +p[0]);
+    }
+
+    const today = new Date();
+    let viewYear  = sel ? sel.getFullYear()  : today.getFullYear();
+    let viewMonth = sel ? sel.getMonth()     : today.getMonth();
+    let showMyPanel = false;
+    let myPanelYear = viewYear;
+
+    function fmt(d) {
+      if (!d) return '';
+      const dd = String(d.getDate()).padStart(2,'0');
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const yy = d.getFullYear();
+      return `${dd}-${mm}-${yy}`;
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'date-picker-wrap';
+
+    const display = document.createElement('div');
+    display.className = 'date-display';
+    display.dataset.pickerId = id;
+    display.innerHTML = sel
+      ? `<span>${fmt(sel)}</span><span class="clear-btn" onclick="event.stopPropagation();CalPicker.clear('${id}')">✕</span>`
+      : `<span class="placeholder">Select date</span><span class="cal-icon">📅</span>`;
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'cal-dropdown';
+    dropdown.dataset.pickerId = id;
+
+    function render() {
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+      if (showMyPanel) {
+        dropdown.innerHTML = `
+          <div class="cal-my-panel open">
+            <div class="cal-year-nav">
+              <button class="cal-nav-btn" onclick="CalPicker._myYear('${id}',-1)">‹</button>
+              <div class="cal-year-label">${myPanelYear}</div>
+              <button class="cal-nav-btn" onclick="CalPicker._myYear('${id}',1)">›</button>
+            </div>
+            <div class="cal-my-grid">
+              ${shortMonths.map((m,i) => `
+                <button class="cal-my-btn ${i===viewMonth && myPanelYear===viewYear ? 'active':''}"
+                  onclick="CalPicker._setMY('${id}',${myPanelYear},${i})">${m}</button>
+              `).join('')}
+            </div>
+          </div>`;
+      } else {
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const totalDays = daysInMonth(viewYear, viewMonth);
+        const prevDays  = daysInMonth(viewYear, viewMonth - 1);
+
+        let cells = '';
+        for (let i = firstDay - 1; i >= 0; i--) {
+          const d = prevDays - i;
+          cells += `<button class="cal-day other-month" onclick="CalPicker._goMonth('${id}',-1);setTimeout(()=>CalPicker._pick('${id}',${d}),10)">${d}</button>`;
+        }
+        for (let d = 1; d <= totalDays; d++) {
+          const thisDate = new Date(viewYear, viewMonth, d);
+          const isToday  = thisDate.toDateString() === today.toDateString();
+          const isSel    = sel && thisDate.toDateString() === sel.toDateString();
+          cells += `<button class="cal-day${isToday?' today':''}${isSel?' selected':''}"
+            onclick="CalPicker._pick('${id}',${d})">${d}</button>`;
+        }
+        const trailing = 42 - firstDay - totalDays;
+        for (let d = 1; d <= trailing && trailing < 7; d++) {
+          cells += `<button class="cal-day other-month" onclick="CalPicker._goMonth('${id}',1);setTimeout(()=>CalPicker._pick('${id}',${d}),10)">${d}</button>`;
+        }
+
+        dropdown.innerHTML = `
+          <div class="cal-header">
+            <button class="cal-nav-btn" onclick="CalPicker._goMonth('${id}',-1)">‹</button>
+            <div class="cal-month-year" onclick="CalPicker._toggleMY('${id}')">${monthNames[viewMonth]} ${viewYear}</div>
+            <button class="cal-nav-btn" onclick="CalPicker._goMonth('${id}',1)">›</button>
+          </div>
+          <div class="cal-weekdays">
+            ${['Su','Mo','Tu','We','Th','Fr','Sa'].map(w=>`<div class="cal-wd">${w}</div>`).join('')}
+          </div>
+          <div class="cal-days">${cells}</div>
+          <div class="cal-footer">
+            <button class="cal-foot-btn clear-foot" onclick="CalPicker.clear('${id}')">Clear</button>
+            <button class="cal-foot-btn today-btn" onclick="CalPicker._pickToday('${id}')">Today</button>
+          </div>`;
+      }
+    }
+
+    wrap._state = { id, getSel: () => sel, setSel: (d) => { sel = d; }, getViewYear: () => viewYear, setViewYear: (y) => { viewYear = y; }, getViewMonth: () => viewMonth, setViewMonth: (m) => { viewMonth = m; }, getShowMY: () => showMyPanel, setShowMY: (v) => { showMyPanel = v; }, getMyYear: () => myPanelYear, setMyYear: (y) => { myPanelYear = y; }, render, display, fmt };
+
+    display.addEventListener('click', e => {
+      if (e.target.classList.contains('clear-btn')) return;
+      closeAll(id);
+      dropdown.classList.toggle('open');
+      display.classList.toggle('open');
+      if (dropdown.classList.contains('open')) {
+        render();
+        const rect = wrap.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        if (spaceBelow < 320) {
+          dropdown.style.top = 'auto';
+          dropdown.style.bottom = 'calc(100% + 6px)';
+        } else {
+          dropdown.style.top = 'calc(100% + 6px)';
+          dropdown.style.bottom = 'auto';
+        }
+      }
+    });
+
+    wrap.appendChild(display);
+    wrap.appendChild(dropdown);
+    wrap._render = render;
+    CalPicker._pickers[id] = wrap;
+    return wrap;
+  }
+
+  return {
+    _pickers: {},
+    create(id, initialValue) { return makePicker(id, initialValue); },
+    getValue(id) {
+      const p = this._pickers[id];
+      if (!p) return '';
+      const sel = p._state.getSel();
+      return sel ? p._state.fmt(sel) : '';
+    },
+    setValue(id, ddmmyyyy) {
+      const p = this._pickers[id];
+      if (!p) return;
+      let sel = null;
+      if (ddmmyyyy) {
+        const parts = ddmmyyyy.split('-');
+        if (parts.length === 3) sel = new Date(+parts[2], +parts[1]-1, +parts[0]);
+      }
+      p._state.setSel(sel);
+      const display = p._state.display;
+      display.innerHTML = sel
+        ? `<span>${p._state.fmt(sel)}</span><span class="clear-btn" onclick="event.stopPropagation();CalPicker.clear('${id}')">✕</span>`
+        : `<span class="placeholder">Select date</span><span class="cal-icon">📅</span>`;
+    },
+    clear(id) {
+      const p = this._pickers[id];
+      if (!p) return;
+      p._state.setSel(null);
+      const display = p._state.display;
+      display.innerHTML = `<span class="placeholder">Select date</span><span class="cal-icon">📅</span>`;
+      display.classList.remove('open');
+      const dd = p.querySelector('.cal-dropdown');
+      if (dd) dd.classList.remove('open');
+    },
+    _pick(id, day) {
+      const p = this._pickers[id];
+      if (!p) return;
+      const sel = new Date(p._state.getViewYear(), p._state.getViewMonth(), day);
+      p._state.setSel(sel);
+      const display = p._state.display;
+      display.innerHTML = `<span>${p._state.fmt(sel)}</span><span class="clear-btn" onclick="event.stopPropagation();CalPicker.clear('${id}')">✕</span>`;
+      display.classList.remove('open');
+      const dd = p.querySelector('.cal-dropdown');
+      if (dd) dd.classList.remove('open');
+    },
+    _pickToday(id) {
+      const p = this._pickers[id];
+      if (!p) return;
+      const t = new Date();
+      p._state.setViewYear(t.getFullYear());
+      p._state.setViewMonth(t.getMonth());
+      this._pick(id, t.getDate());
+    },
+    _goMonth(id, delta) {
+      const p = this._pickers[id];
+      if (!p) return;
+      let m = p._state.getViewMonth() + delta;
+      let y = p._state.getViewYear();
+      if (m > 11) { m = 0; y++; }
+      if (m < 0)  { m = 11; y--; }
+      p._state.setViewMonth(m);
+      p._state.setViewYear(y);
+      p._state.render();
+    },
+    _toggleMY(id) {
+      const p = this._pickers[id];
+      if (!p) return;
+      p._state.setMyYear(p._state.getViewYear());
+      p._state.setShowMY(!p._state.getShowMY());
+      p._state.render();
+    },
+    _myYear(id, delta) {
+      const p = this._pickers[id];
+      if (!p) return;
+      p._state.setMyYear(p._state.getMyYear() + delta);
+      p._state.render();
+    },
+    _setMY(id, year, month) {
+      const p = this._pickers[id];
+      if (!p) return;
+      p._state.setViewYear(year);
+      p._state.setViewMonth(month);
+      p._state.setShowMY(false);
+      p._state.render();
+    }
+  };
+})();
+
+// ── ADD / EDIT VEHICLE ────────────────────────────────────
+function buildDocDateGrid() {
+  const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+  const grid = document.getElementById('docDateGrid');
+  grid.innerHTML = '';
+  allDocs.forEach(doc => { delete CalPicker._pickers[`doc-${doc.key}`]; });
+
+  allDocs.forEach(doc => {
+    const group = document.createElement('div');
+    group.className = 'form-group';
+    const lbl = document.createElement('label');
+    lbl.textContent = `${doc.icon} ${doc.label}`;
+    group.appendChild(lbl);
+    const picker = CalPicker.create(`doc-${doc.key}`, '');
+    group.appendChild(picker);
+    grid.appendChild(group);
+  });
+}
+
+function openAddVehicle() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add Vehicle';
+  clearVehicleForm();
+  buildDocDateGrid();
+  buildCustomDocFields([]);
+  openModal('vehicleModal');
+}
+
+function openEditVehicle(id) {
+  const v = vehicles.find(x => x.id === id);
+  if (!v) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Edit Vehicle';
+  clearVehicleForm();
+  buildDocDateGrid();
+
+  document.getElementById('v-number').value  = v.number  || '';
+  document.getElementById('v-type').value    = v.type    || '';
+  setMakeValue(v.make || '');
+  document.getElementById('v-model').value   = v.model   || '';
+  document.getElementById('v-owner').value   = v.owner   || '';
+  document.getElementById('v-chassis').value = v.chassis || '';
+  document.getElementById('v-engine').value  = v.engine  || '';
+  document.getElementById('v-contact').value = v.contact || '';
+  document.getElementById('v-notes').value   = v.notes   || '';
+
+  const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+  for (const doc of allDocs) {
+    CalPicker.setValue(`doc-${doc.key}`, v.docs?.[doc.key] || '');
+  }
+
+  if (v.photo) {
+    document.getElementById('photoPreview').innerHTML =
+      `<img src="${v.photo}" style="max-height:120px;border-radius:8px;object-fit:cover" />`;
+  }
+
+  buildCustomDocFields(v.customDocs || []);
+  openModal('vehicleModal');
+}
+
+function clearVehicleForm() {
+  ['v-number','v-type','v-model','v-owner','v-chassis','v-engine','v-contact','v-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('v-make-select').value = '';
+  document.getElementById('v-make').value = '';
+  document.getElementById('v-make').style.display = 'none';
+  document.getElementById('photoPreview').innerHTML =
+    '<div class="photo-upload-icon">📸</div><div class="photo-upload-text">Tap to add vehicle photo</div>';
+}
+
+function triggerPhotoUpload() { document.getElementById('photoInput').click(); }
+
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('photoPreview').innerHTML =
+      `<img src="${e.target.result}" style="max-height:120px;border-radius:8px;object-fit:cover" />`;
+    window._pendingPhoto = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleMakeSelect(sel) {
+  const customInput = document.getElementById('v-make');
+  if (sel.value === '__other__') {
+    customInput.style.display = 'block';
+    customInput.value = '';
+    customInput.focus();
+  } else {
+    customInput.style.display = 'none';
+    customInput.value = sel.value;
+  }
+}
+
+function syncMakeInput(input) {}
+
+function setMakeValue(val) {
+  const sel = document.getElementById('v-make-select');
+  const input = document.getElementById('v-make');
+  const knownOptions = ['Tata Motors', 'BharatBenz', 'Ashok Leyland'];
+  if (!val) {
+    sel.value = '';
+    input.value = '';
+    input.style.display = 'none';
+  } else if (knownOptions.includes(val)) {
+    sel.value = val;
+    input.value = val;
+    input.style.display = 'none';
+  } else {
+    sel.value = '__other__';
+    input.value = val;
+    input.style.display = 'block';
+  }
+}
+
+function saveVehicle() {
+  const num = document.getElementById('v-number').value.trim().toUpperCase();
+  if (!num) { showToast('❌ Vehicle number is required'); return; }
+
+  const docs = {};
+  const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+  for (const doc of allDocs) {
+    const val = CalPicker.getValue(`doc-${doc.key}`);
+    if (val) docs[doc.key] = val;
+  }
+
+  const customDocValues = [];
+  document.querySelectorAll('.custom-doc-row').forEach(row => {
+    const label = row.querySelector('.custom-doc-label')?.value?.trim();
+    const pickerId = row.dataset.pickerId;
+    const date  = pickerId ? CalPicker.getValue(pickerId) : '';
+    if (label) {
+      customDocValues.push({ label, date });
+      if (date) docs[`custom_${label.toLowerCase().replace(/\s+/g,'_')}`] = date;
+    }
+  });
+
+  const vehicleData = {
+    id:      editingId || Date.now().toString(),
+    number:  num,
+    type:    document.getElementById('v-type').value,
+    make:    document.getElementById('v-make').value.trim() || document.getElementById('v-make-select').value.replace('__other__','').trim(),
+    model:   document.getElementById('v-model').value.trim(),
+    owner:   document.getElementById('v-owner').value.trim(),
+    chassis: document.getElementById('v-chassis').value.trim().toUpperCase(),
+    engine:  document.getElementById('v-engine').value.trim().toUpperCase(),
+    contact: document.getElementById('v-contact').value.trim(),
+    notes:   document.getElementById('v-notes').value.trim(),
+    docs,
+    customDocs: customDocValues,
+    photo:   window._pendingPhoto || (editingId ? vehicles.find(v => v.id === editingId)?.photo : null),
+    updatedAt: new Date().toISOString()
+  };
+
+  if (editingId) {
+    const idx = vehicles.findIndex(v => v.id === editingId);
+    if (idx !== -1) vehicles[idx] = vehicleData;
+  } else {
+    vehicles.unshift(vehicleData);
+  }
+
+  saveData();
+  window._pendingPhoto = null;
+  closeModal('vehicleModal');
+  renderVehicles();
+  updateStats();
+  showToast(editingId ? '✅ Vehicle updated!' : '✅ Vehicle added!');
+  editingId = null;
+}
+
+function deleteVehicle(id) {
+  if (!confirm('Delete this vehicle? This cannot be undone.')) return;
+  vehicles = vehicles.filter(v => v.id !== id);
+  saveData();
+  renderVehicles();
+  updateStats();
+  showToast('🗑️ Vehicle deleted');
+}
+
+// ── CUSTOM DOC FIELDS ─────────────────────────────────────
+function buildCustomDocFields(existing) {
+  const container = document.getElementById('customDocList');
+  container.innerHTML = '';
+  existing.forEach(cd => addCustomDocField(cd.label, cd.date));
+}
+
+function addCustomDocField(label = '', date = '') {
+  const container = document.getElementById('customDocList');
+  const row = document.createElement('div');
+  row.className = 'custom-doc-row';
+  row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px';
+
+  const pickerId = `custom-doc-${Date.now()}-${Math.random().toString(36).slice(2,6)}`;
+  row.dataset.pickerId = pickerId;
+
+  const labelInput = document.createElement('input');
+  labelInput.type = 'text';
+  labelInput.className = 'custom-doc-label';
+  labelInput.placeholder = 'Document name';
+  labelInput.value = label;
+  labelInput.style.flex = '1';
+
+  const picker = CalPicker.create(pickerId, date);
+  picker.style.flex = '1.2';
+
+  const delBtn = document.createElement('button');
+  delBtn.className = 'btn btn-danger';
+  delBtn.style.cssText = 'padding:8px 10px;flex-shrink:0';
+  delBtn.textContent = '✕';
+  delBtn.onclick = () => {
+    delete CalPicker._pickers[pickerId];
+    row.remove();
+  };
+
+  row.appendChild(labelInput);
+  row.appendChild(picker);
+  row.appendChild(delBtn);
+  container.appendChild(row);
+}
+
+// ── CATEGORIES MANAGEMENT ─────────────────────────────────
+function manageCategories() {
+  renderCategoryList();
+  openModal('categoryModal');
+}
+
+function renderCategoryList() {
+  const container = document.getElementById('categoryList');
+  const all = [...DEFAULT_DOC_TYPES, ...customDocs];
+  container.innerHTML = all.map((doc, i) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--navy-border)">
+      <span style="font-size:18px">${doc.icon}</span>
+      <span style="flex:1;font-size:14px">${doc.label}</span>
+      ${i >= DEFAULT_DOC_TYPES.length ? `<button class="btn btn-danger" style="padding:5px 10px;font-size:12px" onclick="removeCategory(${i - DEFAULT_DOC_TYPES.length})">Remove</button>` : '<span style="font-size:11px;color:var(--text-muted)">Built-in</span>'}
+    </div>
+  `).join('');
+}
+
+function addCategory() {
+  const input = document.getElementById('newCategoryInput');
+  const name = input.value.trim();
+  if (!name) return;
+  const key = 'custom_' + name.toLowerCase().replace(/\s+/g,'_') + '_' + Date.now();
+  customDocs.push({ key, label: name, icon: '📄' });
+  localStorage.setItem('fg_custom_docs', JSON.stringify(customDocs));
+  input.value = '';
+  renderCategoryList();
+  showToast(`✅ "${name}" category added`);
+}
+
+function removeCategory(idx) {
+  customDocs.splice(idx, 1);
+  localStorage.setItem('fg_custom_docs', JSON.stringify(customDocs));
+  renderCategoryList();
+}
+
+// ── ALERT MODAL ───────────────────────────────────────────
+function showNotifModal() {
+  const alerts = getAlerts();
+  const body = document.getElementById('alertModalBody');
+  if (!alerts.length) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">All Clear!</div><div class="empty-text">No documents are expired or expiring soon.</div></div>`;
+  } else {
+    body.innerHTML = alerts.map(a => `
+      <div class="alert-card ${a.status}" style="margin-bottom:10px">
+        <div class="alert-icon">${a.icon}</div>
+        <div class="alert-info">
+          <div class="alert-vehicle">${a.vehicleNum}</div>
+          <div class="alert-doc">${a.docLabel}</div>
+          <div class="alert-date ${a.status}">${a.status === 'expired' ? `Expired · ${formatDate(a.expiry)}` : `Expires ${formatDate(a.expiry)} · ${a.daysLeft}d`}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  openModal('alertModal');
+}
+
+// ── DATA EXPORT/IMPORT ────────────────────────────────────
+function exportData() {
+  const data = { vehicles, customDocs, exportedAt: new Date().toISOString(), version: '1.2' };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `fleetguard-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 Data exported!');
+}
+
+function importData() { document.getElementById('importInput').click(); }
+
+function handleImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.vehicles) {
+        vehicles = data.vehicles;
+        if (data.customDocs) customDocs = data.customDocs;
+        saveData();
+        localStorage.setItem('fg_custom_docs', JSON.stringify(customDocs));
+        renderVehicles();
+        updateStats();
+        showToast(`✅ Imported ${vehicles.length} vehicles!`);
+      } else {
+        showToast('❌ Invalid backup file');
+      }
+    } catch { showToast('❌ Failed to parse file'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function sendReminder(id) {
+  const v = vehicles.find(x => x.id === id);
+  if (!v) return;
+  const allDocs = [...DEFAULT_DOC_TYPES, ...customDocs];
+  const lines = allDocs
+    .filter(d => v.docs?.[d.key])
+    .map(d => `${d.label}: ${formatDate(v.docs[d.key])} (${getDocStatus(v.docs[d.key]).toUpperCase()})`)
+    .join('\n');
+  const text = `FleetGuard Report — ${v.number}\nOwner: ${v.owner || 'N/A'}\n\n${lines}`;
+  if (navigator.share) {
+    navigator.share({ title: `${v.number} Documents`, text });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('📋 Copied to clipboard!'));
+  }
+}
+
+// ── SETTINGS ─────────────────────────────────────────────
+function setAlertDays(val) {
+  alertDays = parseInt(val);
+  localStorage.setItem('fg_alert_days', alertDays);
+  document.getElementById('alertDaysLabel').textContent = alertDays;
+  updateStats();
+  renderVehicles();
+  showToast(`✅ Alert threshold set to ${alertDays} days`);
+}
+
+// ── MODAL UTILS ───────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'vehicleModal') window._pendingPhoto = null;
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) closeModal(overlay.id);
+  });
+});
+
+// ── TOAST ─────────────────────────────────────────────────
+function showToast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2700);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+function init() {
+  // Check for an active login session
+  const savedSession = localStorage.getItem('fg_active_session');
+  
+  if (savedSession) {
+    // User is logged in, load app directly
+    logUserIn(JSON.parse(savedSession));
+  } else {
+    // Not logged in, force them to the Auth Screen
+    document.getElementById('appContainer').classList.add('hidden');
+    document.getElementById('authContainer').classList.remove('hidden');
+  }
+
+  // Notification state
+  if (Notification.permission === 'granted' && localStorage.getItem('fg_notif_enabled') === 'true') {
+    document.getElementById('notifToggle').classList.add('on');
+    document.getElementById('notifStatusText').textContent = 'Enabled';
+  } else if (Notification.permission !== 'granted') {
+    setTimeout(() => {
+      if(activeUser) document.getElementById('notifBanner').classList.remove('hidden');
+    }, 1500);
+  }
+
+  // Alert days
+  const savedDays = localStorage.getItem('fg_alert_days');
+  if (savedDays) {
+    alertDays = parseInt(savedDays);
+    document.getElementById('alertDaysLabel').textContent = alertDays;
+    const sel = document.querySelector('[onchange*="setAlertDays"]');
+    if (sel) sel.value = alertDays;
+  }
+
+  // Handle hash routing
+  const hash = window.location.hash.replace('#', '') || 'vehicles';
+  if (['vehicles','alerts','calendar','settings'].includes(hash)) {
+    switchTab(hash);
+  }
+
+  // Register periodic sync if available
+  if ('periodicSync' in ServiceWorkerRegistration.prototype && swRegistration) {
+    navigator.permissions.query({ name: 'periodic-background-sync' }).then(status => {
+      if (status.state === 'granted') {
+        swRegistration.periodicSync.register('daily-reminder-check', { minInterval: 24 * 60 * 60 * 1000 });
+      }
+    }).catch(() => {});
+  }
+}
+
+window.addEventListener('DOMContentLoaded', init);
+
+// Handle back button for modals
+window.addEventListener('popstate', () => {
+  document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+});
+</script>
+</body>
+</html>
